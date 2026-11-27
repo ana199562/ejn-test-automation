@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "required": ["@odata.context", "value"],
+  "properties": {
+    "@odata.context": { "type": "string" },
+    "value": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["Id", "Name", "LocalizedName", "CountryId", "CountryLocalName", "CountryEnglishName", "LastUpdated"],
+        "properties": {
+          "Id": { "type": "integer" },
+          "Name": { "type": "string" },
+          "LocalizedName": { "type": ["string", "null"] },
+          "CountryId": { "type": "integer" },
+          "CountryLocalName": { "type": "string" },
+          "CountryEnglishName": { "type": "string" },
+          "LastUpdated": { "type": "string" }
+        }
+      }
+    }
+  }
+}
