@@ -52,7 +52,11 @@ public class ContractingAuthoritiesPage {
         WebElement input = wait.until(ExpectedConditions.visibilityOfElementLocated(SEARCH_INPUT));
         input.clear();
         input.sendKeys(keyword, Keys.ENTER);
-        wait.until(d -> !currentTotalText().equals(totalBefore));
+        // while loading the pager briefly shows 0, so wait for the new non-zero total
+        wait.until(d -> {
+            String total = currentTotalText();
+            return !total.isEmpty() && !total.equals("0") && !total.equals(totalBefore);
+        });
         return this;
     }
 
