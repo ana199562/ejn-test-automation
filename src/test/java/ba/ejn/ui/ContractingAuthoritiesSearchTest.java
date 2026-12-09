@@ -26,8 +26,7 @@ class ContractingAuthoritiesSearchTest extends BaseUiTest {
 
         assertTrue(page.currentUrl().contains("searchByKeywords=Sarajevo"), "URL: " + page.currentUrl());
         assertTrue(page.totalResults() > 0);
-        page.rowTexts().forEach(row ->
-                assertTrue(row.toUpperCase().contains("SARAJEVO"), "Row does not match the keyword: " + row));
+        assertTrue(page.allRowsContain("Sarajevo"), "Rows: " + page.rowTexts());
     }
 
     @Test

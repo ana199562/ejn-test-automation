@@ -3,6 +3,7 @@ package ba.ejn.ui.pages;
 import ba.ejn.base.Config;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -49,14 +50,11 @@ public class ContractingAuthoritiesPage {
 
     public ContractingAuthoritiesPage searchFor(String keyword) {
         String totalBefore = currentTotalText();
-        String firstRowBefore = firstRowText();
         WebElement input = wait.until(ExpectedConditions.visibilityOfElementLocated(SEARCH_INPUT));
         input.clear();
         input.sendKeys(keyword, Keys.ENTER);
         wait.until(ExpectedConditions.urlContains("searchByKeywords=" + encode(keyword)));
         wait.until(d -> !currentTotalText().equals(totalBefore));
-        // the total can update before the rows, so also wait for the table to change
-        wait.until(d -> !firstRowText().equals(firstRowBefore));
         return this;
     }
 
@@ -80,9 +78,26 @@ public class ContractingAuthoritiesPage {
     }
 
     public List<String> rowTexts() {
-        return driver.findElements(TABLE_ROWS).stream()
-                .map(WebElement::getText)
-                .toList();
+        try {
+            return driver.findElements(TABLE_ROWS).stream()
+                    .map(WebElement::getText)
+                    .toList();
+        } catch (StaleElementReferenceException e) {
+            return List.of();
+        }
+    }
+
+    // rows are redrawn one by one after a search, so give them time to show the new results
+    public boolean allRowsContain(String text) {
+        try {
+            wait.until(d -> {
+                List<String> rows = rowTexts();
+                return !rows.isEmpty() && rows.stream().allMatch(row -> row.toUpperCase().contains(text.toUpperCase()));
+            });
+            return true;
+        } catch (TimeoutException e) {
+            return false;
+        }
     }
 
     public boolean isNoResultsMessageShown() {
@@ -96,11 +111,6 @@ public class ContractingAuthoritiesPage {
     // the table is ready when it shows either rows or the "No Rows To Show" message
     private void waitForTable() {
         wait.until(d -> !d.findElements(TABLE_ROWS).isEmpty() || !d.findElements(NO_RESULTS_MESSAGE).isEmpty());
-    }
-
-    private String firstRowText() {
-        List<WebElement> rows = driver.findElements(TABLE_ROWS);
-        return rows.isEmpty() ? "" : rows.get(0).getText();
     }
 
     private String currentTotalText() {
