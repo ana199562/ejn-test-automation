@@ -15,6 +15,7 @@ Each bug has a test tagged `known-bug`, run them with `mvn test -Pknown-bugs`.
 | BUG-08 | Search does not work without diacritics | UI | High |
 | BUG-09 | Spaces around the keyword change search results | UI | Medium |
 | BUG-10 | Negative page number shows an empty table | UI | Low |
+| BUG-11 | Supplier from BiH is marked as foreign | API | Low |
 
 ---
 
@@ -42,7 +43,7 @@ Test: TC-24 `QueryOptionsTest.errorResponseDoesNotExposeStackTrace`
 
 **Impact:** personal data is published although the system itself says it shouldn't be. The test only reads the count, so no names end up in the logs.
 
-Test: TC-15 `ContractingAuthoritiesTest.responsiblePersonIsNotReturnedWhenMarkedAsHidden`
+Tests: TC-15 `ContractingAuthoritiesTest.responsiblePersonIsNotReturnedWhenMarkedAsHidden`, TC-38 `SuppliersTest.responsiblePersonIsNotReturnedWhenMarkedAsHidden`
 
 ## BUG-03 Mostar is listed under Croatia
 
@@ -124,6 +125,14 @@ Opening https://next.ejn.gov.ba/en/contracting-authorities?page=-3&rows=10 shows
 `rows=5000` on the other hand is corrected to `rows=100`, so `page` should be handled the same way and fall back to the first page.
 
 Test: TC-33 `ContractingAuthoritiesSearchTest.invalidPageNumberShowsFirstPage`
+
+## BUG-11 Supplier from BiH is marked as foreign
+
+`GET https://open.ejn.gov.ba/Suppliers?$filter=IsForeign eq true and CountryEnglishName eq 'Bosnia and Herzegovina'` returns one supplier (Id 68387, GRAD MOSTAR) with `IsForeign` = true.
+
+Only one record, but it means the flag is not checked against the country when a supplier is saved.
+
+Test: TC-37 `SuppliersTest.foreignSupplierIsNotFromBosniaAndHerzegovina`
 
 ---
 

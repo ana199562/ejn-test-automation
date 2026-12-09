@@ -16,6 +16,7 @@ Cases marked with a bug ID fail on purpose and are tagged `known-bug` in the cod
 | TS-04 | Validation of `$top` and `$skip` | API |
 | TS-05 | Error handling | API |
 | TS-06 | Contracting authorities search | UI |
+| TS-07 | Suppliers | API |
 
 ---
 
@@ -83,3 +84,13 @@ Page: https://next.ejn.gov.ba/en/contracting-authorities
 | TC-31 | Search without diacritics | Search for "škola", then for "skola" | Same total | N | `ContractingAuthoritiesSearchTest.searchWithoutDiacriticsFindsSameResults` (**BUG-08**) |
 | TC-32 | Spaces around the keyword | Search for "ŠKOLA", then for " ŠKOLA " | Same total | N | `ContractingAuthoritiesSearchTest.spacesAroundKeywordAreIgnored` (**BUG-09**) |
 | TC-33 | Invalid page number | Open the page with `page=-3` in the URL | First page with results is shown | N | `ContractingAuthoritiesSearchTest.invalidPageNumberShowsFirstPage` (**BUG-10**) |
+
+## TS-07 Suppliers
+
+| ID | Test case | Steps | Expected result | Type | Automated test |
+|---|---|---|---|---|---|
+| TC-34 | Suppliers have basic data | `GET /Suppliers?$top=10` | 200, 10 records, `Id` and `Name` filled | P | `SuppliersTest.returnsSuppliersWithBasicData` |
+| TC-35 | Filter by city | `$filter=CityName eq 'BANJA LUKA'` | 200, list not empty, every `CityName` is BANJA LUKA | P | `SuppliersTest.filterByCityReturnsOnlyThatCity` |
+| TC-36 | Domestic supplier has a 13 digit tax number | `$filter=IsForeign eq false and length(TaxNumber) ne 13&$count=true&$top=0` | `@odata.count` = 0 | D | `SuppliersTest.domesticSupplierTaxNumberHasThirteenDigits` |
+| TC-37 | Foreign supplier is not from BiH | `$filter=IsForeign eq true and CountryEnglishName eq 'Bosnia and Herzegovina'&$count=true&$top=0` | `@odata.count` = 0 | D | `SuppliersTest.foreignSupplierIsNotFromBosniaAndHerzegovina` (**BUG-11**) |
+| TC-38 | Hidden responsible person is not returned | `$filter=IsResponsiblePersonVisible eq false and ResponsiblePersonName ne null&$count=true&$top=0` | `@odata.count` = 0 | D | `SuppliersTest.responsiblePersonIsNotReturnedWhenMarkedAsHidden` (**BUG-02**) |
