@@ -49,11 +49,14 @@ public class ContractingAuthoritiesPage {
 
     public ContractingAuthoritiesPage searchFor(String keyword) {
         String totalBefore = currentTotalText();
+        String firstRowBefore = firstRowText();
         WebElement input = wait.until(ExpectedConditions.visibilityOfElementLocated(SEARCH_INPUT));
         input.clear();
         input.sendKeys(keyword, Keys.ENTER);
         wait.until(ExpectedConditions.urlContains("searchByKeywords=" + encode(keyword)));
         wait.until(d -> !currentTotalText().equals(totalBefore));
+        // the total can update before the rows, so also wait for the table to change
+        wait.until(d -> !firstRowText().equals(firstRowBefore));
         return this;
     }
 
@@ -93,6 +96,11 @@ public class ContractingAuthoritiesPage {
     // the table is ready when it shows either rows or the "No Rows To Show" message
     private void waitForTable() {
         wait.until(d -> !d.findElements(TABLE_ROWS).isEmpty() || !d.findElements(NO_RESULTS_MESSAGE).isEmpty());
+    }
+
+    private String firstRowText() {
+        List<WebElement> rows = driver.findElements(TABLE_ROWS);
+        return rows.isEmpty() ? "" : rows.get(0).getText();
     }
 
     private String currentTotalText() {
