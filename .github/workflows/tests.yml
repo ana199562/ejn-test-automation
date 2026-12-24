@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  # Every night, to notice changes on the live site
+  schedule:
+    - cron: "0 3 * * *"
 
 jobs:
   test:
